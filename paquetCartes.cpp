@@ -3,6 +3,8 @@ Auteur(s) :   Mathis DUNOGUE, Paul CHEVALIER , Gregoire PINEAU, Benjamin CAPITON
 Nom du Projet :   Projet C++ → Jeu de cartes
 Date : 13/12/2026
 Remarque(s) :   Fichier d'implémentation du paquet de cartes
+                Chaque primitive vérifie ses pré-conditions : si l'une n'est pas respectée,
+                un message d'erreur est affiché et rien n'est modifié (le résultat vaut 0 ou faux).
 */
 
 #include "paquetCartes.h"
@@ -33,9 +35,11 @@ void ajouterFamille(PaquetCartes& paquet, char symbole)
 
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (symbole != 'C' && symbole != 'K' && symbole != 'P' && symbole != 'T')
+	if (!estInitialise(paquet))
+		cout << "Erreur ajouterFamille : paquet non initialise" << endl;
+	else if (symbole != 'C' && symbole != 'K' && symbole != 'P' && symbole != 'T')
 		cout << "Erreur ajouterFamille : symbole inconnu" << endl;
-	else if (paquet.capaciteMax - paquet.nbCartes < 13)
+	else if (paquet.nbCartes + 13 > static_cast<int>(paquet.capaciteMax))
 		cout << "Erreur ajouterFamille : pas assez de place pour 13 cartes" << endl;
 	else
 	{
@@ -52,53 +56,116 @@ void ajouterFamille(PaquetCartes& paquet, char symbole)
 //***********************************************************************************************************************************************************************************
 // 			Getters et validité
 //***********************************************************************************************************************************************************************************
+bool estInitialise(const PaquetCartes& paquet)
+{
+	// Un paquet initialisé a une capacité entre 1 et MAX_CARTES et pas plus de cartes que sa capacité
+	return paquet.capaciteMax >= 1 && paquet.capaciteMax <= MAX_CARTES && paquet.nbCartes <= paquet.capaciteMax;
+}
+
 unsigned int getCapaciteMax(const PaquetCartes& paquet)
 {
-	return paquet.capaciteMax;
+	unsigned int resultat = 0; // 0 si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur getCapaciteMax : paquet non initialise" << endl;
+	else
+		resultat = paquet.capaciteMax;
+	return resultat;
 }
 
 unsigned short int getNbCartes(const PaquetCartes& paquet)
 {
-	return paquet.nbCartes;
+	unsigned short int resultat = 0; // 0 si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur getNbCartes : paquet non initialise" << endl;
+	else
+		resultat = paquet.nbCartes;
+	return resultat;
 }
 
 char getSymboleDos(const PaquetCartes& paquet)
 {
-	return paquet.symboleDos;
+	char resultat = '\0'; // caractère nul si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur getSymboleDos : paquet non initialise" << endl;
+	else
+		resultat = paquet.symboleDos;
+	return resultat;
 }
 
 bool positionEstValide(const PaquetCartes& paquet, unsigned short int position)
 {
-	return position >= 1 && position <= paquet.nbCartes;
+	bool resultat = false; // faux si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur positionEstValide : paquet non initialise" << endl;
+	else
+		resultat = position >= 1 && position <= paquet.nbCartes;
+	return resultat;
 }
 
 bool positionInsertionEstValide(const PaquetCartes& paquet, unsigned short int position)
 {
-	// On peut insérer de la position 1 jusqu'à nbCartes + 1 (sous le paquet)
-	return position >= 1 && position <= paquet.nbCartes + 1;
+	bool resultat = false; // faux si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur positionInsertionEstValide : paquet non initialise" << endl;
+	else
+		resultat = position >= 1 && position <= paquet.nbCartes + 1; // nbCartes + 1 = sous le paquet
+	return resultat;
 }
 
 //***********************************************************************************************************************************************************************************
 // 			Getters et setters des cartes
 //***********************************************************************************************************************************************************************************
+bool estCarteValide(const Carte& carte)
+{
+	// Une carte valide a une valeur de as à roi et un symbole parmi 'C', 'K', 'P', 'T'
+	return carte.numero >= as && carte.numero <= roi
+		&& (carte.symbole == 'C' || carte.symbole == 'K' || carte.symbole == 'P' || carte.symbole == 'T');
+}
+
 numCarte getValeurCarte(const Carte& carte)
 {
-	return carte.numero;
+	numCarte resultat = static_cast<numCarte>(0); // 0 si la carte n'est pas valide
+
+	if (!estCarteValide(carte))
+		cout << "Erreur getValeurCarte : carte invalide" << endl;
+	else
+		resultat = carte.numero;
+	return resultat;
 }
 
 char getEnseigneCarte(const Carte& carte)
 {
-	return carte.symbole;
+	char resultat = '\0'; // caractère nul si la carte n'est pas valide
+
+	if (!estCarteValide(carte))
+		cout << "Erreur getEnseigneCarte : carte invalide" << endl;
+	else
+		resultat = carte.symbole;
+	return resultat;
 }
 
 bool estCarteVisible(const Carte& carte)
 {
-	return carte.visible;
+	bool resultat = false; // faux si la carte n'est pas valide
+
+	if (!estCarteValide(carte))
+		cout << "Erreur estCarteVisible : carte invalide" << endl;
+	else
+		resultat = carte.visible;
+	return resultat;
 }
 
 void setVisibiliteCarte(Carte& carte, bool estVisible)
 {
-	carte.visible = estVisible;
+	if (!estCarteValide(carte))
+		cout << "Erreur setVisibiliteCarte : carte invalide" << endl;
+	else
+		carte.visible = estVisible;
 }
 
 //***********************************************************************************************************************************************************************************
@@ -106,44 +173,73 @@ void setVisibiliteCarte(Carte& carte, bool estVisible)
 //***********************************************************************************************************************************************************************************
 bool estVide(const PaquetCartes& paquet)
 {
-	return paquet.nbCartes == 0;
+	bool resultat = false; // faux si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur estVide : paquet non initialise" << endl;
+	else
+		resultat = paquet.nbCartes == 0;
+	return resultat;
 }
 
 bool estPlein(const PaquetCartes& paquet)
 {
-	// Le test se fait avec capaciteMax et non MAX_CARTES (ex : paquet de 32 cartes)
-	return paquet.nbCartes == paquet.capaciteMax;
+	bool resultat = false; // faux si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur estPlein : paquet non initialise" << endl;
+	else
+		resultat = paquet.nbCartes == paquet.capaciteMax; // capaciteMax et non MAX_CARTES (ex : paquet de 32 cartes)
+	return resultat;
 }
 
 unsigned int compterCartesEnseigne(const PaquetCartes& paquet, char symbole)
 {
-	unsigned int compteur = 0;
-	// Les cartes utiles sont de cartes[0] à cartes[nbCartes - 1]
-	for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+	unsigned int compteur = 0; // reste à 0 si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur compterCartesEnseigne : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].symbole == symbole)
-			compteur++;
+		// Les cartes utiles sont de cartes[0] à cartes[nbCartes - 1]
+		for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+		{
+			if (paquet.cartes[i].symbole == symbole)
+				compteur++;
+		}
 	}
 	return compteur;
 }
 
 unsigned int compterCartesValeur(const PaquetCartes& paquet, numCarte valeur)
 {
-	unsigned int compteur = 0;
-	for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+	unsigned int compteur = 0; // reste à 0 si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur compterCartesValeur : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].numero == valeur)
-			compteur++;
+		for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+		{
+			if (paquet.cartes[i].numero == valeur)
+				compteur++;
+		}
 	}
 	return compteur;
 }
 
 unsigned int sommeValeurs(const PaquetCartes& paquet)
 {
-	unsigned int somme = 0;
-	for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+	unsigned int somme = 0; // reste à 0 si le paquet n'est pas initialisé
+
+	if (!estInitialise(paquet))
+		cout << "Erreur sommeValeurs : paquet non initialise" << endl;
+	else
 	{
-		somme += static_cast<unsigned int>(paquet.cartes[i].numero); // as = 1 ... roi = 13
+		for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+		{
+			somme += static_cast<unsigned int>(paquet.cartes[i].numero); // as = 1 ... roi = 13
+		}
 	}
 	return somme;
 }
@@ -153,23 +249,35 @@ unsigned int sommeValeurs(const PaquetCartes& paquet)
 //***********************************************************************************************************************************************************************************
 void vider(PaquetCartes& paquet)
 {
-	// Il suffit de remettre le nombre de cartes à 0 : capaciteMax et symboleDos sont conservés
-	paquet.nbCartes = 0;
+	if (!estInitialise(paquet))
+		cout << "Erreur vider : paquet non initialise" << endl;
+	else
+		paquet.nbCartes = 0; // capaciteMax et symboleDos sont conservés
 }
 
 void visibiliserTout(PaquetCartes& paquet)
 {
-	for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+	if (!estInitialise(paquet))
+		cout << "Erreur visibiliserTout : paquet non initialise" << endl;
+	else
 	{
-		setVisibiliteCarte(paquet.cartes[i], true);
+		for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+		{
+			setVisibiliteCarte(paquet.cartes[i], true);
+		}
 	}
 }
 
 void cacherTout(PaquetCartes& paquet)
 {
-	for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+	if (!estInitialise(paquet))
+		cout << "Erreur cacherTout : paquet non initialise" << endl;
+	else
 	{
-		setVisibiliteCarte(paquet.cartes[i], false);
+		for (unsigned short int i = 0; i < paquet.nbCartes; i++)
+		{
+			setVisibiliteCarte(paquet.cartes[i], false);
+		}
 	}
 }
 
@@ -179,7 +287,9 @@ void echangerCartes(PaquetCartes& paquet, unsigned short int pos1, unsigned shor
 
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (!positionEstValide(paquet, pos1) || !positionEstValide(paquet, pos2))
+	if (!estInitialise(paquet))
+		cout << "Erreur echangerCartes : paquet non initialise" << endl;
+	else if (!positionEstValide(paquet, pos1) || !positionEstValide(paquet, pos2))
 		cout << "Erreur echangerCartes : position invalide" << endl;
 	else
 	{
@@ -198,13 +308,18 @@ void melanger(PaquetCartes& paquet)
 	Carte temporaire; // sauvegarde d'une carte pendant l'échange
 	int j;            // indice tiré au hasard entre 0 et i
 
-	// i est un int (et pas un unsigned) pour que la boucle ne fasse rien si nbCartes vaut 0
-	for (int i = paquet.nbCartes - 1; i >= 1; i--)
+	if (!estInitialise(paquet))
+		cout << "Erreur melanger : paquet non initialise" << endl;
+	else
 	{
-		j = rand() % (i + 1);
-		temporaire = paquet.cartes[i];
-		paquet.cartes[i] = paquet.cartes[j];
-		paquet.cartes[j] = temporaire;
+		// i est un int (et pas un unsigned) pour que la boucle ne fasse rien si nbCartes vaut 0
+		for (int i = paquet.nbCartes - 1; i >= 1; i--)
+		{
+			j = rand() % (i + 1);
+			temporaire = paquet.cartes[i];
+			paquet.cartes[i] = paquet.cartes[j];
+			paquet.cartes[j] = temporaire;
+		}
 	}
 }
 
@@ -215,7 +330,9 @@ void ajouterDessous(PaquetCartes& paquet, const Carte& carte)
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (estPlein(paquet))
+	if (!estInitialise(paquet))
+		cout << "Erreur ajouterDessous : paquet non initialise" << endl;
+	else if (estPlein(paquet))
 		cout << "Erreur ajouterDessous : le paquet est plein" << endl;
 	else
 	{
@@ -229,7 +346,9 @@ void retirerDessous(PaquetCartes& paquet, Carte& carte)
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (estVide(paquet))
+	if (!estInitialise(paquet))
+		cout << "Erreur retirerDessous : paquet non initialise" << endl;
+	else if (estVide(paquet))
 		cout << "Erreur retirerDessous : le paquet est vide" << endl;
 	else
 	{
@@ -243,7 +362,9 @@ void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte va
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (estPlein(paquet))
+	if (!estInitialise(paquet))
+		cout << "Erreur insererCarte : paquet non initialise" << endl;
+	else if (estPlein(paquet))
 		cout << "Erreur insererCarte : le paquet est plein" << endl;
 	else if (!positionInsertionEstValide(paquet, position))
 		cout << "Erreur insererCarte : position invalide" << endl;
@@ -269,7 +390,9 @@ void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool es
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (estPlein(paquet))
+	if (!estInitialise(paquet))
+		cout << "Erreur ajouterDessus : paquet non initialise" << endl;
+	else if (estPlein(paquet))
 		cout << "Erreur ajouterDessus : le paquet est plein" << endl;
 	else
 	{
@@ -281,7 +404,9 @@ void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& v
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (!positionEstValide(paquet, position))
+	if (!estInitialise(paquet))
+		cout << "Erreur retirerCarte : paquet non initialise" << endl;
+	else if (!positionEstValide(paquet, position))
 		cout << "Erreur retirerCarte : position invalide" << endl;
 	else
 	{
@@ -304,7 +429,9 @@ void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool&
 {
 	// Vérification des pré-conditions
 	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
-	if (estVide(paquet))
+	if (!estInitialise(paquet))
+		cout << "Erreur piocherDessus : paquet non initialise" << endl;
+	else if (estVide(paquet))
 		cout << "Erreur piocherDessus : le paquet est vide" << endl;
 	else
 	{
@@ -322,24 +449,28 @@ unsigned short int rechercherCarte(const PaquetCartes& paquet, numCarte numReche
 	// Arrêt : carte trouvée OU toutes les cartes examinées
 
 	// 1. Initialiser la recherche
-	unsigned short int i = 0;      // indice de la carte examinée
-	bool trouve = false;           // vrai dès que la carte est trouvée
-	unsigned short int position;   // résultat : position de la carte, 0 si absente
+	unsigned short int i = 0;        // indice de la carte examinée
+	bool trouve = false;             // vrai dès que la carte est trouvée
+	unsigned short int position = 0; // résultat : position de la carte, 0 si absente
 
-	// 2. Faire la recherche
-	while (!trouve && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat vaut 0)
+	if (!estInitialise(paquet))
+		cout << "Erreur rechercherCarte : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].numero == numRechercher && paquet.cartes[i].symbole == symboleRechercher)
-			trouve = true;
-		else
-			i++;
+		// 2. Faire la recherche
+		while (!trouve && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero == numRechercher && paquet.cartes[i].symbole == symboleRechercher)
+				trouve = true;
+			else
+				i++;
+		}
+		if (trouve)
+			position = i + 1; // l'indice i correspond à la position i + 1
 	}
 
 	// 3. Retourner le résultat
-	if (trouve)
-		position = i + 1; // l'indice i correspond à la position i + 1
-	else
-		position = 0;
 	return position;
 }
 
@@ -353,13 +484,19 @@ bool contientNumero(const PaquetCartes& paquet, numCarte numRechercher)
 	unsigned short int i = 0;  // indice de la carte examinée
 	bool trouve = false;       // vrai dès qu'une carte a le bon numéro
 
-	// 2. Faire la recherche
-	while (!trouve && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur contientNumero : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].numero == numRechercher)
-			trouve = true;
-		else
-			i++;
+		// 2. Faire la recherche
+		while (!trouve && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero == numRechercher)
+				trouve = true;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -377,13 +514,22 @@ bool estTrie(const PaquetCartes& paquet)
 	unsigned short int i = 1;  // indice de la carte comparée à la précédente (indice i - 1)
 	bool trie = true;          // devient faux dès qu'un contre-exemple est trouvé
 
-	// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : il est trié)
-	while (trie && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat est faux)
+	if (!estInitialise(paquet))
 	{
-		if (paquet.cartes[i].numero < paquet.cartes[i - 1].numero)
-			trie = false;
-		else
-			i++;
+		cout << "Erreur estTrie : paquet non initialise" << endl;
+		trie = false;
+	}
+	else
+	{
+		// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : il est trié)
+		while (trie && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero < paquet.cartes[i - 1].numero)
+				trie = false;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -402,13 +548,14 @@ bool existeSuite(const PaquetCartes& paquet, unsigned short int longueur)
 	unsigned short int longueurCourante = 1; // longueur de la suite qui se termine à la carte précédente
 	unsigned short int i = 1;                // indice de la carte examinée
 
-	// Vérification des pré-conditions (si longueur < 2 : message d'erreur et le résultat reste faux)
-	if (longueur < 2)
+	// Vérification des pré-conditions (si l'une n'est pas respectée : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur existeSuite : paquet non initialise" << endl;
+	else if (longueur < 2)
 		cout << "Erreur existeSuite : la longueur doit etre >= 2" << endl;
-
-	// 2. Faire la recherche (seulement si 2 <= longueur <= nbCartes, sinon le résultat reste faux)
-	if (longueur >= 2 && longueur <= paquet.nbCartes)
+	else if (longueur <= paquet.nbCartes) // si longueur > nbCartes, le résultat reste faux
 	{
+		// 2. Faire la recherche
 		// Il reste nbCartes - i cartes à examiner et il en manque longueur - longueurCourante
 		while (!trouve && longueur - longueurCourante <= paquet.nbCartes - i)
 		{
@@ -438,13 +585,19 @@ bool contientCarte(const PaquetCartes& paquet, numCarte valeur, char enseigne)
 	unsigned short int i = 0;  // indice de la carte examinée
 	bool trouve = false;       // vrai dès que la carte est trouvée
 
-	// 2. Faire la recherche
-	while (!trouve && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur contientCarte : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].numero == valeur && paquet.cartes[i].symbole == enseigne)
-			trouve = true;
-		else
-			i++;
+		// 2. Faire la recherche
+		while (!trouve && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero == valeur && paquet.cartes[i].symbole == enseigne)
+				trouve = true;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -461,13 +614,19 @@ bool contientValeur(const PaquetCartes& paquet, numCarte valeur)
 	unsigned short int i = 0;  // indice de la carte examinée
 	bool trouve = false;       // vrai dès qu'une carte a la bonne valeur
 
-	// 2. Faire la recherche
-	while (!trouve && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur contientValeur : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].numero == valeur)
-			trouve = true;
-		else
-			i++;
+		// 2. Faire la recherche
+		while (!trouve && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero == valeur)
+				trouve = true;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -484,13 +643,19 @@ bool contientEnseigne(const PaquetCartes& paquet, char enseigne)
 	unsigned short int i = 0;  // indice de la carte examinée
 	bool trouve = false;       // vrai dès qu'une carte a la bonne enseigne
 
-	// 2. Faire la recherche
-	while (!trouve && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur contientEnseigne : paquet non initialise" << endl;
+	else
 	{
-		if (paquet.cartes[i].symbole == enseigne)
-			trouve = true;
-		else
-			i++;
+		// 2. Faire la recherche
+		while (!trouve && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].symbole == enseigne)
+				trouve = true;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -508,13 +673,22 @@ bool toutesMemeEnseigne(const PaquetCartes& paquet)
 	unsigned short int i = 1;  // indice de la carte comparée à la première (indice 0)
 	bool memeEnseigne = true;  // devient faux dès qu'un contre-exemple est trouvé
 
-	// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : résultat vrai)
-	while (memeEnseigne && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat est faux)
+	if (!estInitialise(paquet))
 	{
-		if (paquet.cartes[i].symbole != paquet.cartes[0].symbole)
-			memeEnseigne = false;
-		else
-			i++;
+		cout << "Erreur toutesMemeEnseigne : paquet non initialise" << endl;
+		memeEnseigne = false;
+	}
+	else
+	{
+		// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : résultat vrai)
+		while (memeEnseigne && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].symbole != paquet.cartes[0].symbole)
+				memeEnseigne = false;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -532,13 +706,22 @@ bool estTrieParValeurCroissante(const PaquetCartes& paquet)
 	unsigned short int i = 1;  // indice de la carte comparée à la précédente (indice i - 1)
 	bool trie = true;          // devient faux dès qu'un contre-exemple est trouvé
 
-	// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : il est trié)
-	while (trie && i < paquet.nbCartes)
+	// Vérification des pré-conditions (si le paquet n'est pas initialisé : message d'erreur et le résultat est faux)
+	if (!estInitialise(paquet))
 	{
-		if (paquet.cartes[i].numero < paquet.cartes[i - 1].numero)
-			trie = false;
-		else
-			i++;
+		cout << "Erreur estTrieParValeurCroissante : paquet non initialise" << endl;
+		trie = false;
+	}
+	else
+	{
+		// 2. Faire la recherche (un paquet de 0 ou 1 carte n'entre pas dans la boucle : il est trié)
+		while (trie && i < paquet.nbCartes)
+		{
+			if (paquet.cartes[i].numero < paquet.cartes[i - 1].numero)
+				trie = false;
+			else
+				i++;
+		}
 	}
 
 	// 3. Retourner le résultat
@@ -553,17 +736,18 @@ bool compteNCartesConsecutivesMemeEnseigne(const PaquetCartes& paquet, unsigned 
 	// Arrêt : suite trouvée OU plus assez de cartes restantes pour atteindre nbSeuil
 
 	// 1. Initialiser la recherche
-	bool trouve = false;                // vrai dès que nbSeuil cartes consécutives ont la même enseigne
+	bool trouve = false;                   // vrai dès que nbSeuil cartes consécutives ont la même enseigne
 	unsigned short int nbConsecutives = 1; // nombre de cartes de la suite qui se termine à la carte précédente
-	unsigned short int i = 1;           // indice de la carte examinée
+	unsigned short int i = 1;              // indice de la carte examinée
 
-	// Vérification des pré-conditions (si nbSeuil < 1 : message d'erreur et le résultat reste faux)
-	if (nbSeuil < 1)
+	// Vérification des pré-conditions (si l'une n'est pas respectée : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur compteNCartesConsecutivesMemeEnseigne : paquet non initialise" << endl;
+	else if (nbSeuil < 1)
 		cout << "Erreur compteNCartesConsecutivesMemeEnseigne : nbSeuil doit etre >= 1" << endl;
-
-	// 2. Faire la recherche (seulement si 1 <= nbSeuil <= nbCartes, sinon le résultat reste faux)
-	if (nbSeuil >= 1 && nbSeuil <= paquet.nbCartes)
+	else if (nbSeuil <= paquet.nbCartes) // si nbSeuil > nbCartes, le résultat reste faux
 	{
+		// 2. Faire la recherche
 		// Cas nbSeuil = 1 : la première carte suffit
 		if (nbConsecutives == nbSeuil)
 			trouve = true;
@@ -594,17 +778,18 @@ bool compteNCartesConsecutivesMemeValeur(const PaquetCartes& paquet, unsigned sh
 	// Arrêt : suite trouvée OU plus assez de cartes restantes pour atteindre nbSeuil
 
 	// 1. Initialiser la recherche
-	bool trouve = false;                // vrai dès que nbSeuil cartes consécutives ont la même valeur
+	bool trouve = false;                   // vrai dès que nbSeuil cartes consécutives ont la même valeur
 	unsigned short int nbConsecutives = 1; // nombre de cartes de la suite qui se termine à la carte précédente
-	unsigned short int i = 1;           // indice de la carte examinée
+	unsigned short int i = 1;              // indice de la carte examinée
 
-	// Vérification des pré-conditions (si nbSeuil < 1 : message d'erreur et le résultat reste faux)
-	if (nbSeuil < 1)
+	// Vérification des pré-conditions (si l'une n'est pas respectée : message d'erreur et le résultat reste faux)
+	if (!estInitialise(paquet))
+		cout << "Erreur compteNCartesConsecutivesMemeValeur : paquet non initialise" << endl;
+	else if (nbSeuil < 1)
 		cout << "Erreur compteNCartesConsecutivesMemeValeur : nbSeuil doit etre >= 1" << endl;
-
-	// 2. Faire la recherche (seulement si 1 <= nbSeuil <= nbCartes, sinon le résultat reste faux)
-	if (nbSeuil >= 1 && nbSeuil <= paquet.nbCartes)
+	else if (nbSeuil <= paquet.nbCartes) // si nbSeuil > nbCartes, le résultat reste faux
 	{
+		// 2. Faire la recherche
 		// Cas nbSeuil = 1 : la première carte suffit
 		if (nbConsecutives == nbSeuil)
 			trouve = true;
@@ -632,10 +817,10 @@ bool compteNCartesConsecutivesMemeValeur(const PaquetCartes& paquet, unsigned sh
 //***********************************************************************************************************************************************************************************
 void afficher(const PaquetCartes& paquet)
 {
-	if (estVide(paquet))
-	{
+	if (!estInitialise(paquet))
+		cout << "Erreur afficher : paquet non initialise" << endl;
+	else if (estVide(paquet))
 		cout << "paquet vide" << endl;
-	}
 	else
 	{
 		// Parcours complet des positions 1 à nbCartes (indices 0 à nbCartes - 1)
