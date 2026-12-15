@@ -46,5 +46,6 @@ n1info.rs (https://n1info.rs/magazin/lifestyle/bez-ulja-i-pavlake-za-kuvanje-ita
 
 Bon appétit ! 🍝
 
+L'ia dans l'art c'est pas bien 
 
 
