@@ -87,5 +87,16 @@ int main()
 	verifier(estVide(paquet), "vider");
 	afficher(paquet); // attendu : paquet vide
 
+	// ----- Pré-conditions non respectées : un message d'erreur doit s'afficher -----
+	cout << "--- Erreurs (4 messages attendus) ---" << endl;
+	piocherDessus(paquet, valeur, enseigne, estVisible);  // paquet vide
+	retirerCarte(paquet, 1, valeur, enseigne, estVisible); // position invalide
+	ajouterFamille(paquet, 'X');                           // symbole inconnu
+	initialiser(paquet, 2);
+	ajouterDessus(paquet, as, 'C', true);
+	ajouterDessus(paquet, deux, 'C', true);
+	ajouterDessus(paquet, trois, 'C', true);               // paquet plein
+	verifier(getNbCartes(paquet) == 2, "rien n'est modifie apres une erreur");
+
 	return 0;
 }

@@ -15,9 +15,12 @@ using namespace std;
 //***********************************************************************************************************************************************************************************
 void initialiser(PaquetCartes& paquet, unsigned int capaciteMax)
 {
-	// Si la capacité demandée est invalide, on la ramène à MAX_CARTES
+	// Vérification des pré-conditions
 	if (capaciteMax < 1 || capaciteMax > MAX_CARTES)
+	{
+		cout << "Erreur initialiser : capacite invalide, elle est ramenee a MAX_CARTES" << endl;
 		capaciteMax = MAX_CARTES;
+	}
 
 	paquet.capaciteMax = capaciteMax;
 	paquet.nbCartes = 0;
@@ -28,9 +31,13 @@ void ajouterFamille(PaquetCartes& paquet, char symbole)
 {
 	Carte carte; // carte construite puis ajoutée sous le paquet
 
-	// On n'ajoute rien si le symbole est inconnu ou s'il n'y a pas la place pour 13 cartes
-	if ((symbole == 'C' || symbole == 'K' || symbole == 'P' || symbole == 'T')
-		&& paquet.capaciteMax - paquet.nbCartes >= 13) // nombre de places libres >= 13
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (symbole != 'C' && symbole != 'K' && symbole != 'P' && symbole != 'T')
+		cout << "Erreur ajouterFamille : symbole inconnu" << endl;
+	else if (paquet.capaciteMax - paquet.nbCartes < 13)
+		cout << "Erreur ajouterFamille : pas assez de place pour 13 cartes" << endl;
+	else
 	{
 		for (int valeur = as; valeur <= roi; valeur++)
 		{
@@ -170,7 +177,11 @@ void echangerCartes(PaquetCartes& paquet, unsigned short int pos1, unsigned shor
 {
 	Carte temporaire; // sauvegarde de la carte en pos1 pendant l'échange
 
-	if (positionEstValide(paquet, pos1) && positionEstValide(paquet, pos2))
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (!positionEstValide(paquet, pos1) || !positionEstValide(paquet, pos2))
+		cout << "Erreur echangerCartes : position invalide" << endl;
+	else
 	{
 		// La carte en position p est à l'indice p - 1
 		temporaire = paquet.cartes[pos1 - 1];
@@ -202,7 +213,11 @@ void melanger(PaquetCartes& paquet)
 //***********************************************************************************************************************************************************************************
 void ajouterDessous(PaquetCartes& paquet, const Carte& carte)
 {
-	if (!estPlein(paquet))
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (estPlein(paquet))
+		cout << "Erreur ajouterDessous : le paquet est plein" << endl;
+	else
 	{
 		// La nouvelle carte va dans la première case libre, à l'indice nbCartes
 		paquet.cartes[paquet.nbCartes] = carte;
@@ -212,7 +227,11 @@ void ajouterDessous(PaquetCartes& paquet, const Carte& carte)
 
 void retirerDessous(PaquetCartes& paquet, Carte& carte)
 {
-	if (!estVide(paquet))
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (estVide(paquet))
+		cout << "Erreur retirerDessous : le paquet est vide" << endl;
+	else
 	{
 		// La dernière carte est à l'indice nbCartes - 1
 		paquet.nbCartes--;
@@ -222,7 +241,13 @@ void retirerDessous(PaquetCartes& paquet, Carte& carte)
 
 void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte valeur, char enseigne, bool estVisible)
 {
-	if (!estPlein(paquet) && positionInsertionEstValide(paquet, position))
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (estPlein(paquet))
+		cout << "Erreur insererCarte : le paquet est plein" << endl;
+	else if (!positionInsertionEstValide(paquet, position))
+		cout << "Erreur insererCarte : position invalide" << endl;
+	else
 	{
 		// Décalage d'un rang vers la droite des cartes situées à partir de "position".
 		// On part de la fin du paquet pour ne pas écraser de carte avant de l'avoir déplacée.
@@ -242,12 +267,23 @@ void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte va
 
 void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool estVisible)
 {
-	insererCarte(paquet, 1, valeur, enseigne, estVisible);
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (estPlein(paquet))
+		cout << "Erreur ajouterDessus : le paquet est plein" << endl;
+	else
+	{
+		insererCarte(paquet, 1, valeur, enseigne, estVisible);
+	}
 }
 
 void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& valeur, char& enseigne, bool& estVisible)
 {
-	if (positionEstValide(paquet, position))
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (!positionEstValide(paquet, position))
+		cout << "Erreur retirerCarte : position invalide" << endl;
+	else
 	{
 		// Sauvegarde de la carte retirée
 		valeur = paquet.cartes[position - 1].numero;
@@ -266,7 +302,14 @@ void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& v
 
 void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool& estVisible)
 {
-	retirerCarte(paquet, 1, valeur, enseigne, estVisible);
+	// Vérification des pré-conditions
+	// (si une pré-condition n'est pas respectée : message d'erreur et rien n'est modifié)
+	if (estVide(paquet))
+		cout << "Erreur piocherDessus : le paquet est vide" << endl;
+	else
+	{
+		retirerCarte(paquet, 1, valeur, enseigne, estVisible);
+	}
 }
 
 //***********************************************************************************************************************************************************************************
@@ -358,6 +401,10 @@ bool existeSuite(const PaquetCartes& paquet, unsigned short int longueur)
 	bool trouve = false;                     // vrai dès qu'une suite assez longue est trouvée
 	unsigned short int longueurCourante = 1; // longueur de la suite qui se termine à la carte précédente
 	unsigned short int i = 1;                // indice de la carte examinée
+
+	// Vérification des pré-conditions (si longueur < 2 : message d'erreur et le résultat reste faux)
+	if (longueur < 2)
+		cout << "Erreur existeSuite : la longueur doit etre >= 2" << endl;
 
 	// 2. Faire la recherche (seulement si 2 <= longueur <= nbCartes, sinon le résultat reste faux)
 	if (longueur >= 2 && longueur <= paquet.nbCartes)
@@ -510,6 +557,10 @@ bool compteNCartesConsecutivesMemeEnseigne(const PaquetCartes& paquet, unsigned 
 	unsigned short int nbConsecutives = 1; // nombre de cartes de la suite qui se termine à la carte précédente
 	unsigned short int i = 1;           // indice de la carte examinée
 
+	// Vérification des pré-conditions (si nbSeuil < 1 : message d'erreur et le résultat reste faux)
+	if (nbSeuil < 1)
+		cout << "Erreur compteNCartesConsecutivesMemeEnseigne : nbSeuil doit etre >= 1" << endl;
+
 	// 2. Faire la recherche (seulement si 1 <= nbSeuil <= nbCartes, sinon le résultat reste faux)
 	if (nbSeuil >= 1 && nbSeuil <= paquet.nbCartes)
 	{
@@ -546,6 +597,10 @@ bool compteNCartesConsecutivesMemeValeur(const PaquetCartes& paquet, unsigned sh
 	bool trouve = false;                // vrai dès que nbSeuil cartes consécutives ont la même valeur
 	unsigned short int nbConsecutives = 1; // nombre de cartes de la suite qui se termine à la carte précédente
 	unsigned short int i = 1;           // indice de la carte examinée
+
+	// Vérification des pré-conditions (si nbSeuil < 1 : message d'erreur et le résultat reste faux)
+	if (nbSeuil < 1)
+		cout << "Erreur compteNCartesConsecutivesMemeValeur : nbSeuil doit etre >= 1" << endl;
 
 	// 2. Faire la recherche (seulement si 1 <= nbSeuil <= nbCartes, sinon le résultat reste faux)
 	if (nbSeuil >= 1 && nbSeuil <= paquet.nbCartes)

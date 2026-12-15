@@ -44,6 +44,7 @@ void initialiser (PaquetCartes& paquet, unsigned int capaciteMax);
  *   - capaciteMax     : le nombre maximal de cartes du paquet selon le jeu (32, 52, 104...)
  * Pré-conditions :
  *   - 1 <= capaciteMax <= MAX_CARTES
+ *   - Si la pré-condition n'est pas respectée : un message d'erreur est affiché et capaciteMax est ramenée à MAX_CARTES
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Paquet vide (nbCartes = 0) avec la capacité maximale renseignée
@@ -59,6 +60,7 @@ void ajouterFamille (PaquetCartes& paquet, char symbole);
  * Pré-conditions :
  *   - symbole vaut 'C', 'K', 'P' ou 'T'
  *   - nbCartes + 13 <= capaciteMax
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Le paquet contient 13 cartes de plus (nbCartes augmente de 13)
@@ -296,6 +298,7 @@ void echangerCartes(PaquetCartes& paquet, unsigned short int pos1, unsigned shor
  *   - pos1, pos2      : les positions des deux cartes à échanger
  * Pré-conditions :
  *   - pos1 et pos2 sont des positions valides
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Les cartes en pos1 et pos2 sont permutées, les autres inchangées
@@ -328,6 +331,7 @@ void ajouterDessous(PaquetCartes& paquet, const Carte& carte);
  *   - carte           : la carte à ajouter
  * Pré-conditions :
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La carte est en position nbCartes (nouvelle valeur), nbCartes augmente de 1
@@ -341,6 +345,7 @@ void retirerDessous(PaquetCartes& paquet, Carte& carte);
  *   - carte           : (sortie) reçoit la carte retirée
  * Pré-conditions :
  *   - Le paquet n'est pas vide (nbCartes > 0)
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - carte contient l'ancienne dernière carte, nbCartes diminue de 1
@@ -358,11 +363,11 @@ void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte va
  * Pré-conditions :
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
  *   - 1 <= position <= nbCartes + 1
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La carte est en position "position", nbCartes augmente de 1
  *   - Les cartes qui étaient aux positions >= position sont décalées d'un rang vers la droite
- *   - Si une pré-condition n'est pas respectée, rien n'est modifié
  */
 void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool estVisible);
 /*
@@ -375,6 +380,7 @@ void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool es
  *   - estVisible      : vrai si la carte est face visible, faux sinon
  * Pré-conditions :
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La carte est en position 1, nbCartes augmente de 1, les autres cartes sont décalées d'un rang
@@ -391,11 +397,11 @@ void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& v
  *   - estVisible      : (sortie) reçoit la visibilité de la carte retirée
  * Pré-conditions :
  *   - 1 <= position <= nbCartes
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - valeur, enseigne et estVisible décrivent la carte retirée, nbCartes diminue de 1
  *   - Les cartes qui suivaient sont décalées d'un rang vers la gauche
- *   - Si la position est invalide, rien n'est modifié
  */
 void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool& estVisible);
 /*
@@ -408,6 +414,7 @@ void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool&
  *   - estVisible      : (sortie) reçoit la visibilité de la carte piochée
  * Pré-conditions :
  *   - Le paquet n'est pas vide (nbCartes > 0)
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Les paramètres de sortie décrivent l'ancienne carte du dessus, nbCartes diminue de 1
@@ -473,6 +480,7 @@ bool existeSuite(const PaquetCartes& paquet, unsigned short int longueur);
  * Pré-conditions :
  *   - Le paquet a été initialisé
  *   - longueur >= 2
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si une telle suite existe, faux sinon
@@ -556,6 +564,7 @@ bool compteNCartesConsecutivesMemeEnseigne(const PaquetCartes& paquet, unsigned 
  * Pré-conditions :
  *   - Le paquet a été initialisé
  *   - nbSeuil >= 1
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si une telle suite existe, faux sinon (faux aussi si nbSeuil < 1 ou nbSeuil > nbCartes)
@@ -571,6 +580,7 @@ bool compteNCartesConsecutivesMemeValeur(const PaquetCartes& paquet, unsigned sh
  * Pré-conditions :
  *   - Le paquet a été initialisé
  *   - nbSeuil >= 1
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si une telle suite existe, faux sinon (faux aussi si nbSeuil < 1 ou nbSeuil > nbCartes)
