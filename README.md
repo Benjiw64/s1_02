@@ -25,7 +25,7 @@ Facile 20 minutes 2 personnes
 1. Faire cuire les pâtes dans une casserole d'eau bouillante salée. Garde une petite louche d'eau de cuisson.
 
 2. Faire revenir les lardons dans une poêle sans ajouter de matière grasse, jusqu'à ce qu'ils soient bien dorés.
-## Claude a tout fait on va pas se mentir ouais et alors
+## Claude a tout fait on va pas se mentir 
 3. Préparer la sauce : dans un saladier, mélange les jaunes d'œufs, l'œuf entier, le parmesan et beaucoup de poivre.
 
 4. Mélanger : ajoute les pâtes égouttées dans la poêle avec les lardons. Coupe le feu.
