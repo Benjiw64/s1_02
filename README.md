@@ -45,3 +45,7 @@ n1info.rs (https://n1info.rs/magazin/lifestyle/bez-ulja-i-pavlake-za-kuvanje-ita
 - Ajoute progressivement l'eau des pâtes pour avoir une sauce bien onctueuse.
 
 Bon appétit ! 🍝
+
+
+Claude be like : 
+<img width="335" height="597" alt="image" src="https://github.com/user-attachments/assets/adb43448-f8ce-4ada-8d55-b39c93a0c8cc" />
