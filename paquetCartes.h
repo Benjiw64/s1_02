@@ -58,6 +58,7 @@ void ajouterFamille (PaquetCartes& paquet, char symbole);
  *   - paquet          : le paquet auquel on ajoute la famille
  *   - symbole         : le symbole de la famille ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - symbole vaut 'C', 'K', 'P' ou 'T'
  *   - nbCartes + 13 <= capaciteMax
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
@@ -69,6 +70,18 @@ void ajouterFamille (PaquetCartes& paquet, char symbole);
 //***********************************************************************************************************************************************************************************
 // 			Famille 2 - Getters et validité
 //***********************************************************************************************************************************************************************************
+bool estInitialise(const PaquetCartes& paquet);
+/*
+ * But :  Savoir si le paquet a été initialisé (utilisée par les autres primitives pour vérifier leurs pré-conditions)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet testé
+ * Pré-conditions :
+ *   - Aucune
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si 1 <= capaciteMax <= MAX_CARTES et nbCartes <= capaciteMax, faux sinon
+ */
 unsigned int getCapaciteMax(const PaquetCartes& paquet);
 /*
  * But :  Obtenir la capacité max du paquet selon le jeu
@@ -77,6 +90,7 @@ unsigned int getCapaciteMax(const PaquetCartes& paquet);
  *   - paquet          : le paquet dont on utilise le nombre maximal de cartes
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - capacité maximale du paquet
@@ -90,6 +104,7 @@ unsigned short int getNbCartes(const PaquetCartes& paquet);
  *   - paquet          : le paquet dont on utilise le nombre courant de cartes
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - nombre courant de cartes dans le paquet
@@ -102,6 +117,7 @@ char getSymboleDos(const PaquetCartes& paquet);
  *   - paquet          : le paquet dont on lit le symbole de dos
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est le caractère nul '\0'
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Le caractère de dos des cartes
@@ -115,6 +131,7 @@ bool positionEstValide(const PaquetCartes& paquet, unsigned short int position);
  *   - position        : la position à tester
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si 1 <= position <= nbCartes, faux sinon
@@ -128,6 +145,7 @@ bool positionInsertionEstValide(const PaquetCartes& paquet, unsigned short int p
  *   - position        : la position d'insertion à tester
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si 1 <= position <= nbCartes + 1 (dessous compris), faux sinon
@@ -135,6 +153,18 @@ bool positionInsertionEstValide(const PaquetCartes& paquet, unsigned short int p
 //***********************************************************************************************************************************************************************************
 // 			Famille 3 - Getters et setters des cartes
 //***********************************************************************************************************************************************************************************
+bool estCarteValide(const Carte& carte);
+/*
+ * But :  Savoir si une carte est valide (utilisée par les autres primitives pour vérifier leurs pré-conditions)
+ *
+ * Paramètres :
+ *   - carte		: la carte testée
+ * Pré-conditions :
+ *   - Aucune
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si la valeur est entre as et roi et le symbole vaut 'C', 'K', 'P' ou 'T', faux sinon
+ */
 numCarte getValeurCarte(const Carte& carte);
 /*
  * But :  Renvoyer la valeur (numéro) de la carte
@@ -142,7 +172,8 @@ numCarte getValeurCarte(const Carte& carte);
  * Paramètres :
  *   - carte		: carte dont on récupère la valeur
  * Pré-conditions :
- *   - La carte existe
+ *   - La carte est valide (valeur de as à roi, symbole 'C', 'K', 'P' ou 'T')
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La valeur de la carte, de as (1) à roi (13)
@@ -154,7 +185,8 @@ char getEnseigneCarte(const Carte& carte);
  * Paramètres : 
  *   - carte		: carte dont on récupère le symbole
  * Pré-conditions :
- *   - La carte existe
+ *   - La carte est valide (valeur de as à roi, symbole 'C', 'K', 'P' ou 'T')
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est le caractère nul '\0'
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Le symbole de la carte
@@ -166,7 +198,8 @@ bool estCarteVisible(const Carte& carte);
  * Paramètres :
  *   - carte		: carte dont on teste la visibilité
  * Pré-conditions :
- *   - La carte existe
+ *   - La carte est valide (valeur de as à roi, symbole 'C', 'K', 'P' ou 'T')
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si la carte est face visible, faux si elle est cachée
@@ -180,7 +213,8 @@ void setVisibiliteCarte(Carte& carte, bool estVisible);
  *   - carte		: la carte à modifier
  *   - estVisible	: vrai pour la montrer, faux pour la cacher
  * Pré-conditions :
- *   - La carte existe
+ *   - La carte est valide (valeur de as à roi, symbole 'C', 'K', 'P' ou 'T')
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La carte a la visibilité demandée, valeur et symbole inchangés
@@ -196,6 +230,7 @@ bool estVide(const PaquetCartes& paquet);
  *   - paquet          : le paquet testé
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si nbCartes == 0, faux sinon
@@ -208,6 +243,7 @@ bool estPlein(const PaquetCartes& paquet);
  *   - paquet          : le paquet testé
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si nbCartes == capaciteMax, faux sinon
@@ -221,6 +257,7 @@ unsigned int compterCartesEnseigne(const PaquetCartes& paquet, char symbole);
  *   - symbole         : le symbole recherché ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Nombre de cartes de ce symbole, entre 0 et nbCartes
@@ -234,6 +271,7 @@ unsigned int compterCartesValeur(const PaquetCartes& paquet, numCarte valeur);
  *   - valeur          : la valeur recherchée (as à roi)
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Nombre de cartes de cette valeur, entre 0 et nbCartes
@@ -246,6 +284,7 @@ unsigned int sommeValeurs(const PaquetCartes& paquet);
  *   - paquet          : le paquet parcouru
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La somme des valeurs (0 si le paquet est vide)
@@ -261,6 +300,7 @@ void vider(PaquetCartes& paquet);
  *   - paquet          : le paquet à vider
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Paquet avec nbCartes = 0, capaciteMax et symboleDos conservés
@@ -273,6 +313,7 @@ void visibiliserTout(PaquetCartes& paquet);
  *   - paquet          : le paquet à modifier
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Toutes les cartes ont visible = vrai, ordre et nbCartes inchangés
@@ -285,6 +326,7 @@ void cacherTout(PaquetCartes& paquet);
  *   - paquet          : le paquet à modifier
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Toutes les cartes ont visible = faux, ordre et nbCartes inchangés
@@ -297,6 +339,7 @@ void echangerCartes(PaquetCartes& paquet, unsigned short int pos1, unsigned shor
  *   - paquet          : le paquet à modifier
  *   - pos1, pos2      : les positions des deux cartes à échanger
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - pos1 et pos2 sont des positions valides
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -312,11 +355,12 @@ void melanger(PaquetCartes& paquet);
  *   - paquet          : le paquet à mélanger
  * Pré-conditions :
  *   - Le paquet a été initialisé
- *   - srand a été appelé une fois au début du programme (sinon le mélange est toujours le même)
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Mêmes cartes (avec leur visibilité) dans un ordre aléatoire, nbCartes inchangé
  *   - Un paquet de 0 ou 1 carte n'est pas modifié
+ * Remarque : appeler srand une fois au début du programme, sinon le mélange est toujours le même
  */
 
 //***********************************************************************************************************************************************************************************
@@ -330,6 +374,7 @@ void ajouterDessous(PaquetCartes& paquet, const Carte& carte);
  *   - paquet          : le paquet auquel on ajoute la carte
  *   - carte           : la carte à ajouter
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -344,6 +389,7 @@ void retirerDessous(PaquetCartes& paquet, Carte& carte);
  *   - paquet          : le paquet dont on retire la carte
  *   - carte           : (sortie) reçoit la carte retirée
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - Le paquet n'est pas vide (nbCartes > 0)
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -361,6 +407,7 @@ void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte va
  *   - enseigne        : le symbole de la carte ('C', 'K', 'P' ou 'T')
  *   - estVisible      : vrai si la carte est face visible, faux sinon
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
  *   - 1 <= position <= nbCartes + 1
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
@@ -379,6 +426,7 @@ void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool es
  *   - enseigne        : le symbole de la carte ('C', 'K', 'P' ou 'T')
  *   - estVisible      : vrai si la carte est face visible, faux sinon
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -396,6 +444,7 @@ void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& v
  *   - enseigne        : (sortie) reçoit le symbole de la carte retirée
  *   - estVisible      : (sortie) reçoit la visibilité de la carte retirée
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - 1 <= position <= nbCartes
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -413,6 +462,7 @@ void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool&
  *   - enseigne        : (sortie) reçoit le symbole de la carte piochée
  *   - estVisible      : (sortie) reçoit la visibilité de la carte piochée
  * Pré-conditions :
+ *   - Le paquet a été initialisé
  *   - Le paquet n'est pas vide (nbCartes > 0)
  *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et rien n'est modifié
  *
@@ -432,6 +482,7 @@ unsigned short int rechercherCarte(const PaquetCartes& paquet, numCarte numReche
  *   - symboleRechercher  : le symbole recherché ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat vaut 0
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - La position (entre 1 et nbCartes) de la première carte trouvée, 0 si elle est absente
@@ -448,6 +499,7 @@ bool contientNumero(const PaquetCartes& paquet, numCarte numRechercher);
  *   - numRechercher   : le numéro recherché (as à roi)
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si au moins une carte a ce numéro, faux sinon
@@ -462,6 +514,7 @@ bool estTrie(const PaquetCartes& paquet);
  *   - paquet          : le paquet testé
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si chaque carte a un numéro supérieur ou égal à celui de la carte précédente, faux sinon
@@ -498,6 +551,7 @@ bool contientCarte(const PaquetCartes& paquet, numCarte valeur, char enseigne);
  *   - enseigne        : le symbole recherché ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si une telle carte est dans le paquet, faux sinon ; le paquet est inchangé
@@ -511,6 +565,7 @@ bool contientValeur(const PaquetCartes& paquet, numCarte valeur);
  *   - valeur          : la valeur recherchée (as à roi)
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si au moins une carte a cette valeur, faux sinon ; le paquet est inchangé
@@ -524,6 +579,7 @@ bool contientEnseigne(const PaquetCartes& paquet, char enseigne);
  *   - enseigne        : le symbole recherché ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si au moins une carte a ce symbole, faux sinon ; le paquet est inchangé
@@ -536,6 +592,7 @@ bool toutesMemeEnseigne(const PaquetCartes& paquet);
  *   - paquet          : le paquet parcouru
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si toutes les cartes ont le symbole de la première carte, faux sinon
@@ -549,6 +606,7 @@ bool estTrieParValeurCroissante(const PaquetCartes& paquet);
  *   - paquet          : le paquet parcouru
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et le résultat est faux
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Vrai si chaque carte a une valeur >= à celle de la carte précédente, faux sinon
@@ -598,6 +656,7 @@ void afficher(const PaquetCartes& paquet);
  *   - paquet          : le paquet à afficher
  * Pré-conditions :
  *   - Le paquet a été initialisé
+ *   - Si une pré-condition n'est pas respectée : un message d'erreur est affiché et seul ce message est affiché
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - Affichage à l'écran, le paquet est inchangé
