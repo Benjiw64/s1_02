@@ -301,8 +301,23 @@ void echangerCartes(PaquetCartes& paquet, unsigned short int pos1, unsigned shor
  *   - Les cartes en pos1 et pos2 sont permutées, les autres inchangées
  */
 
+void melanger(PaquetCartes& paquet);
+/*
+ * But :  Mélanger aléatoirement les cartes du paquet (algorithme de Fisher-Yates)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet à mélanger
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *   - srand a été appelé une fois au début du programme (sinon le mélange est toujours le même)
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Mêmes cartes (avec leur visibilité) dans un ordre aléatoire, nbCartes inchangé
+ *   - Un paquet de 0 ou 1 carte n'est pas modifié
+ */
+
 //***********************************************************************************************************************************************************************************
-// 			Famille 6 - Ajout / retrait en fin de paquet, sans décalage
+// 			Famille 6 - Ajout / retrait de cartes
 //***********************************************************************************************************************************************************************************
 void ajouterDessous(PaquetCartes& paquet, const Carte& carte);
 /*
@@ -330,23 +345,236 @@ void retirerDessous(PaquetCartes& paquet, Carte& carte);
  * Valeur résultante quand aucune exception n'est déclenchée :
  *   - carte contient l'ancienne dernière carte, nbCartes diminue de 1
  */
+void insererCarte(PaquetCartes& paquet, unsigned short int position, numCarte valeur, char enseigne, bool estVisible);
+/*
+ * But :  Insérer une carte à une position donnée en décalant d'un rang vers la droite les cartes situées à partir de cette position
+ *
+ * Paramètres :
+ *   - paquet          : le paquet dans lequel on insère la carte
+ *   - position        : la position que prendra la nouvelle carte
+ *   - valeur          : la valeur de la carte (as à roi)
+ *   - enseigne        : le symbole de la carte ('C', 'K', 'P' ou 'T')
+ *   - estVisible      : vrai si la carte est face visible, faux sinon
+ * Pré-conditions :
+ *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
+ *   - 1 <= position <= nbCartes + 1
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - La carte est en position "position", nbCartes augmente de 1
+ *   - Les cartes qui étaient aux positions >= position sont décalées d'un rang vers la droite
+ *   - Si une pré-condition n'est pas respectée, rien n'est modifié
+ */
+void ajouterDessus(PaquetCartes& paquet, numCarte valeur, char enseigne, bool estVisible);
+/*
+ * But :  Ajouter une carte sur le dessus du paquet (en position 1)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet auquel on ajoute la carte
+ *   - valeur          : la valeur de la carte (as à roi)
+ *   - enseigne        : le symbole de la carte ('C', 'K', 'P' ou 'T')
+ *   - estVisible      : vrai si la carte est face visible, faux sinon
+ * Pré-conditions :
+ *   - Le paquet n'est pas plein (nbCartes < capaciteMax)
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - La carte est en position 1, nbCartes augmente de 1, les autres cartes sont décalées d'un rang
+ */
+void retirerCarte(PaquetCartes& paquet, unsigned short int position, numCarte& valeur, char& enseigne, bool& estVisible);
+/*
+ * But :  Retirer la carte située à une position donnée et récupérer ses informations
+ *
+ * Paramètres :
+ *   - paquet          : le paquet dont on retire la carte
+ *   - position        : la position de la carte à retirer
+ *   - valeur          : (sortie) reçoit la valeur de la carte retirée
+ *   - enseigne        : (sortie) reçoit le symbole de la carte retirée
+ *   - estVisible      : (sortie) reçoit la visibilité de la carte retirée
+ * Pré-conditions :
+ *   - 1 <= position <= nbCartes
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - valeur, enseigne et estVisible décrivent la carte retirée, nbCartes diminue de 1
+ *   - Les cartes qui suivaient sont décalées d'un rang vers la gauche
+ *   - Si la position est invalide, rien n'est modifié
+ */
+void piocherDessus(PaquetCartes& paquet, numCarte& valeur, char& enseigne, bool& estVisible);
+/*
+ * But :  Piocher (retirer) la carte du dessus du paquet (position 1)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet dans lequel on pioche
+ *   - valeur          : (sortie) reçoit la valeur de la carte piochée
+ *   - enseigne        : (sortie) reçoit le symbole de la carte piochée
+ *   - estVisible      : (sortie) reçoit la visibilité de la carte piochée
+ * Pré-conditions :
+ *   - Le paquet n'est pas vide (nbCartes > 0)
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Les paramètres de sortie décrivent l'ancienne carte du dessus, nbCartes diminue de 1
+ */
 //***********************************************************************************************************************************************************************************
 // 			Famille 7 - Observateurs de recherche, d'ordre et de séries
 //***********************************************************************************************************************************************************************************
 unsigned short int rechercherCarte(const PaquetCartes& paquet, numCarte numRechercher, char symboleRechercher);
 /*
- * But :  retourne la position de la première carte ayant un numéro et un symbole donnés. Retourne 0 si elle est absente.
+ * But :  Trouver la position de la première carte ayant un numéro et un symbole donnés
  *
  * Paramètres :
- *   - paquet          : le paquet à afficher
+ *   - paquet             : le paquet parcouru
+ *   - numRechercher      : le numéro recherché (as à roi)
+ *   - symboleRechercher  : le symbole recherché ('C', 'K', 'P' ou 'T')
  * Pré-conditions :
- * Résultat :  entier dans [0, nbCartes]
- * post-conditions : 
- * le paquet est inchangé.
- * Illustration : rechercherCarte(P1, 7, 'T') → 3 ; rechercherCarte(P1, 7, 'C') → 0.
+ *   - Le paquet a été initialisé
  *
  * Valeur résultante quand aucune exception n'est déclenchée :
- *   - Affichage à l'écran, le paquet est inchangé
+ *   - La position (entre 1 et nbCartes) de la première carte trouvée, 0 si elle est absente
+ *   - Le paquet est inchangé
+ * Illustration : rechercherCarte(P1, sept, 'T') → 3 ; rechercherCarte(P1, sept, 'C') → 0
+ */
+bool contientNumero(const PaquetCartes& paquet, numCarte numRechercher);
+/*
+ * But :  Savoir si le paquet contient au moins une carte d'un numéro donné
+ *        (As au Blackjack, paire au Pouilleux, valeur à jouer au Président)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - numRechercher   : le numéro recherché (as à roi)
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si au moins une carte a ce numéro, faux sinon
+ *   - Le paquet est inchangé
+ * Illustration : contientNumero(P1, as) → vrai ; contientNumero(P1, neuf) → faux
+ */
+bool estTrie(const PaquetCartes& paquet);
+/*
+ * But :  Vérifier si les cartes sont dans l'ordre croissant des numéros (de la position 1 à nbCartes)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet testé
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si chaque carte a un numéro supérieur ou égal à celui de la carte précédente, faux sinon
+ *   - Un paquet de 0 ou 1 carte est considéré trié
+ *   - Le paquet est inchangé
+ * Illustration : estTrie(P1) avec <1, 12, 7> → faux ; avec <1, 7, 12> → vrai
+ */
+bool existeSuite(const PaquetCartes& paquet, unsigned short int longueur);
+/*
+ * But :  Détecter si le paquet contient "longueur" cartes placées à la suite, de même symbole
+ *        et aux numéros consécutifs (suite au Rami)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - longueur        : le nombre de cartes que doit compter la suite
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *   - longueur >= 2
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si une telle suite existe, faux sinon
+ *   - Faux si longueur < 2 ou longueur > nbCartes
+ *   - Le paquet est inchangé
+ * Illustration : P = <4C, 5C, 6C, 9T> ; existeSuite(P, 3) → vrai ; existeSuite(P, 4) → faux
+ */
+bool contientCarte(const PaquetCartes& paquet, numCarte valeur, char enseigne);
+/*
+ * But :  Savoir si le paquet contient une carte de valeur et de symbole donnés
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - valeur          : la valeur recherchée (as à roi)
+ *   - enseigne        : le symbole recherché ('C', 'K', 'P' ou 'T')
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si une telle carte est dans le paquet, faux sinon ; le paquet est inchangé
+ */
+bool contientValeur(const PaquetCartes& paquet, numCarte valeur);
+/*
+ * But :  Savoir si le paquet contient au moins une carte d'une valeur donnée
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - valeur          : la valeur recherchée (as à roi)
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si au moins une carte a cette valeur, faux sinon ; le paquet est inchangé
+ */
+bool contientEnseigne(const PaquetCartes& paquet, char enseigne);
+/*
+ * But :  Savoir si le paquet contient au moins une carte d'un symbole donné
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - enseigne        : le symbole recherché ('C', 'K', 'P' ou 'T')
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si au moins une carte a ce symbole, faux sinon ; le paquet est inchangé
+ */
+bool toutesMemeEnseigne(const PaquetCartes& paquet);
+/*
+ * But :  Savoir si toutes les cartes du paquet ont le même symbole
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si toutes les cartes ont le symbole de la première carte, faux sinon
+ *   - Un paquet de 0 ou 1 carte donne vrai ; le paquet est inchangé
+ */
+bool estTrieParValeurCroissante(const PaquetCartes& paquet);
+/*
+ * But :  Savoir si les cartes sont rangées par valeur croissante (de la position 1 à nbCartes)
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si chaque carte a une valeur >= à celle de la carte précédente, faux sinon
+ *   - Un paquet de 0 ou 1 carte donne vrai ; le paquet est inchangé
+ */
+bool compteNCartesConsecutivesMemeEnseigne(const PaquetCartes& paquet, unsigned short int nbSeuil);
+/*
+ * But :  Savoir si le paquet contient au moins nbSeuil cartes placées à la suite et ayant le même symbole
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - nbSeuil         : le nombre de cartes consécutives recherché
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *   - nbSeuil >= 1
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si une telle suite existe, faux sinon (faux aussi si nbSeuil < 1 ou nbSeuil > nbCartes)
+ *   - Le paquet est inchangé
+ */
+bool compteNCartesConsecutivesMemeValeur(const PaquetCartes& paquet, unsigned short int nbSeuil);
+/*
+ * But :  Savoir si le paquet contient au moins nbSeuil cartes placées à la suite et ayant la même valeur
+ *
+ * Paramètres :
+ *   - paquet          : le paquet parcouru
+ *   - nbSeuil         : le nombre de cartes consécutives recherché
+ * Pré-conditions :
+ *   - Le paquet a été initialisé
+ *   - nbSeuil >= 1
+ *
+ * Valeur résultante quand aucune exception n'est déclenchée :
+ *   - Vrai si une telle suite existe, faux sinon (faux aussi si nbSeuil < 1 ou nbSeuil > nbCartes)
+ *   - Le paquet est inchangé
  */
 //***********************************************************************************************************************************************************************************
 // 			Famille 8 - Entrées - Sorties
